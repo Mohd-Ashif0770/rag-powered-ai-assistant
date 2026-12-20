@@ -2,7 +2,11 @@ import SYSTEM_PROMPT from "../config/systemPrompt.js";
 import weatherTool from "../tools/weather.tool.js";
 import getWeather from "./weather.service.js";
 
- const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+
+// - First LLM request = Decides which tool to use.
+// - Backend = Actually executes the tool.
+// - Second LLM request = Uses the tool result to prepare the final answer.
 
 export const generateAIResponse = async (messages) => {
   // Add system prompt
