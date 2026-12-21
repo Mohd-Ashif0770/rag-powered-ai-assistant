@@ -1,12 +1,13 @@
+
 import SYSTEM_PROMPT from "../config/systemPrompt.js";
+
 import weatherTool from "../tools/weather.tool.js";
 import getWeather from "./weather.service.js";
 
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+import emailTool from "../tools/email.tool.js";
+import sendEmail from "./email.service.js";
 
-// - First LLM request = Decides which tool to use.
-// - Backend = Actually executes the tool.
-// - Second LLM request = Uses the tool result to prepare the final answer.
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 export const generateAIResponse = async (messages) => {
   // Add system prompt
@@ -28,7 +29,7 @@ export const generateAIResponse = async (messages) => {
     body: JSON.stringify({
       model: process.env.OPENROUTER_MODEL,
       messages: conversationMessages,
-      tools: [weatherTool],
+      tools: [weatherTool, emailTool],
       tool_choice: "auto",
     }),
   });
@@ -54,10 +55,21 @@ export const generateAIResponse = async (messages) => {
 
       let toolResult;
 
-      if (toolName === "get_weather") {
-        toolResult = await getWeather(args.city);
-      } else {
-        throw new Error(`Unknown tool: ${toolName}`);
+      switch (toolName) {
+        case "get_weather":
+          toolResult = await getWeather(args.city);
+          break;
+
+        case "send_email":
+          toolResult = await sendEmail({
+            to: args.to,
+            subject: args.subject,
+            text: args.text,
+          });
+          break;
+
+        default:
+          throw new Error(`Unknown tool: ${toolName}`);
       }
 
       // Send tool result back to LLM

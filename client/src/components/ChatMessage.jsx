@@ -1,4 +1,6 @@
 import { Bot, User } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const ChatMessage = ({ message }) => {
   const isUser = message.role === "user";
@@ -22,7 +24,9 @@ const ChatMessage = ({ message }) => {
             : "bg-gray-100 text-gray-800"
         }`}
       >
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>
         {message.content}
+      </ReactMarkdown>
       </div>
 
       {isUser && (
