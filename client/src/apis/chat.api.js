@@ -100,3 +100,8 @@ export const sendMessage = async (
 
   return completedConversationId;
 };
+
+export const getConversation = async (id) => {
+  const { data } = await api.get(`/chat/${encodeURIComponent(id)}`);
+  return data.messages;
+};

@@ -199,3 +199,26 @@ export const chatController = async (req, res) => {
   }
 };
 
+export const getConversation = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid conversation ID" });
+    }
+
+    const conversation = await Conversation.findById(id);
+
+    if (!conversation) {
+      return res.status(404).json({ success: false, message: "Conversation not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      messages: conversation.messages.map(({ role, content }) => ({ role, content })),
+    });
+  } catch (error) {
+    console.error("Get Conversation Error:", error.message);
+    return res.status(500).json({ success: false, message: "Failed to load conversation" });
+  }
+};

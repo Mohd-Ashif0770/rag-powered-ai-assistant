@@ -1,5 +1,5 @@
 
-// import SYSTEM_PROMPT from "../config/systemPrompt.js";
+import SYSTEM_PROMPT from "../config/systemPrompt.js";
 
 // import weatherTool from "../tools/weather.tool.js";
 // import getWeather from "./weather.service.js";
@@ -111,10 +111,10 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 export const generateAIResponse = async (messages, onChunk) => {
   const conversationMessages = [
-    // {
-    //   role: "system",
-    //   content: SYSTEM_PROMPT,
-    // },
+    {
+      role: "system",
+      content: SYSTEM_PROMPT,
+    },
     ...messages,
   ];
 

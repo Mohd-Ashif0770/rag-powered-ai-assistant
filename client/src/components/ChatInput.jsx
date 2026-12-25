@@ -1,8 +1,13 @@
-import { useState } from "react";
-import { Send } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 const ChatInput = ({ onSend, loading }) => {
   const [message, setMessage] = useState("");
+  const input = useRef(null);
+
+  useLayoutEffect(() => {
+    input.current.style.height = "auto";
+    input.current.style.height = `${Math.min(input.current.scrollHeight, 180)}px`;
+  }, [message]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -13,25 +18,31 @@ const ChatInput = ({ onSend, loading }) => {
     setMessage("");
   };
 
+  const handleKeyDown = (e) => {
+    // isComposing: Enter that confirms IME text must not send
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      handleSubmit(e);
+    }
+  };
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex gap-3 border border-gray-200 rounded-2xl p-2 bg-white shadow-sm"
-    >
-      <input
-        type="text"
+    <form className="composer-form" onSubmit={handleSubmit}>
+      <textarea
+        ref={input}
+        className="composer-input"
+        rows="1"
         value={message}
         onChange={(e) => setMessage(e.target.value)}
+        onKeyDown={handleKeyDown}
         placeholder="Ask anything..."
-        className="flex-1 px-3 outline-none text-sm"
+        aria-label="Ask anything"
       />
 
-      <button
-        type="submit"
-        disabled={loading || !message.trim()}
-        className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white p-3 rounded-xl"
-      >
-        <Send size={18} />
+      <button type="submit" className="send-btn" disabled={loading || !message.trim()} aria-label="Send message">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
       </button>
     </form>
   );
